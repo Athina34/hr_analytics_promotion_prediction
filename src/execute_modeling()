@@ -1,0 +1,50 @@
+from sklearn.metrics import roc_curve, auc, ConfusionMatrixDisplay
+
+def plot_logistic_vs_random_forest(models, X_test, y_test):
+    log_status("Αξιολόγηση Logistic Regression vs Random Forest...")
+
+    lr = models["Logistic Regression"]
+    rf = models["Random Forest"]
+
+    # =========================
+    # ROC CURVES
+    # =========================
+    lr_probs = lr.predict_proba(X_test)[:, 1]
+    rf_probs = rf.predict_proba(X_test)[:, 1]
+
+    fpr_lr, tpr_lr, _ = roc_curve(y_test, lr_probs)
+    fpr_rf, tpr_rf, _ = roc_curve(y_test, rf_probs)
+
+    auc_lr = auc(fpr_lr, tpr_lr)
+    auc_rf = auc(fpr_rf, tpr_rf)
+
+    plt.figure(figsize=(8, 6))
+    plt.plot(fpr_lr, tpr_lr, label=f"Logistic Regression (AUC = {auc_lr:.3f})")
+    plt.plot(fpr_rf, tpr_rf, label=f"Random Forest (AUC = {auc_rf:.3f})")
+    plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
+
+    plt.xlabel("False Positive Rate")
+    plt.ylabel("True Positive Rate")
+    plt.title("ROC Curve – Logistic Regression vs Random Forest")
+    plt.legend()
+    plt.savefig("eval_roc_logistic_vs_rf.png")
+    plt.close()
+
+    # =========================
+    # CONFUSION MATRICES
+    # =========================
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+    ConfusionMatrixDisplay.from_estimator(
+        lr, X_test, y_test, ax=axes[0], colorbar=False
+    )
+    axes[0].set_title("Confusion Matrix – Logistic Regression")
+
+    ConfusionMatrixDisplay.from_estimator(
+        rf, X_test, y_test, ax=axes[1], colorbar=False
+    )
+    axes[1].set_title("Confusion Matrix – Random Forest")
+
+    plt.tight_layout()
+    plt.savefig("eval_confusion_logistic_vs_rf.png")
+    plt.close()
